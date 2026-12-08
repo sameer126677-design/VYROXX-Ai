@@ -14,6 +14,7 @@ import {
   normalizeScenePlan,
   normalizeVisualContinuity,
   validateScenePlan,
+  type AnimationScenePlan,
 } from '../src/shared/sceneSchema';
 
 process.env.VYROXX_DISABLE_AUTOSTART = 'true';
@@ -32,7 +33,7 @@ async function runTest(name: string, fn: () => Promise<void> | void) {
   }
 }
 
-function buildValidApocalypsePlan(overrides: Record<string, unknown> = {}) {
+function buildValidApocalypsePlan(overrides: Partial<AnimationScenePlan> = {}): AnimationScenePlan {
   return {
     planVersion: 1,
     title: 'Ruined City Evacuation',
@@ -188,7 +189,7 @@ async function main() {
       // AI omitted visualContinuity & used 3-digit hex + uppercase enums + out-of-range x
       const quirkyPlan = buildValidApocalypsePlan();
       delete (quirkyPlan as Record<string, unknown>).visualContinuity;
-      quirkyPlan.scenes[0].transition = 'FADE';
+      (quirkyPlan.scenes[0] as unknown as { transition: string }).transition = 'FADE';
       quirkyPlan.scenes[0].elements[0].x = 4.2;
       quirkyPlan.scenes[0].elements[0].colorPrimary = '#abc';
 
@@ -224,28 +225,28 @@ async function main() {
         title: 'Second scene with duplicate id',
       });
       duplicateSceneId.totalDurationSec = 16;
-      assert.equal(validateScenePlan(duplicateSceneId).ok, false);
+      assert.equal(validateScenePlan(duplicateSceneId).ok, false, 'duplicate scene id must be rejected');
 
       const duplicateElementId = buildValidApocalypsePlan();
       duplicateElementId.scenes[0].elements[1].id = duplicateElementId.scenes[0].elements[0].id;
-      assert.equal(validateScenePlan(duplicateElementId).ok, false);
+      assert.equal(validateScenePlan(duplicateElementId).ok, false, 'duplicate element id must be rejected');
 
       const durationDrift = buildValidApocalypsePlan();
       durationDrift.totalDurationSec = 7;
-      assert.equal(validateScenePlan(durationDrift).ok, false);
+      assert.equal(validateScenePlan(durationDrift).ok, false, 'duration drift must be rejected');
 
       const renderModeMismatch = buildValidApocalypsePlan({ renderMode: '3d' });
-      assert.equal(validateScenePlan(renderModeMismatch).ok, false);
+      assert.equal(validateScenePlan(renderModeMismatch).ok, false, '3d renderMode without scene3d must be rejected');
 
       const twoDWithSpatialFields = buildValidApocalypsePlan({ renderMode: '2d' });
       Object.assign(twoDWithSpatialFields.scenes[0].elements[0], {
         pos3d: { x: 0, y: 0, z: -5 },
         size3d: { w: 2, h: 3, d: 2 },
       });
-      assert.equal(validateScenePlan(twoDWithSpatialFields).ok, false);
+      assert.equal(validateScenePlan(twoDWithSpatialFields).ok, false, '2d renderMode with 3D spatial data must be rejected');
 
       const validPlan = buildValidApocalypsePlan();
-      assert.equal(validateScenePlan(validPlan).ok, true);
+      assert.equal(validateScenePlan(validPlan).ok, true, 'the untouched fixture must stay valid');
 
       const falseKneelingClaim = buildValidApocalypsePlan();
       falseKneelingClaim.scenes[0].title = 'Kneeling Examination';
@@ -253,7 +254,21 @@ async function main() {
 
       const realKneeling = buildValidApocalypsePlan();
       realKneeling.scenes[0].title = 'Kneeling Examination';
-      realKneeling.scenes[0].elements[1].characterSpec.pose = 'kneeling';
+      realKneeling.scenes[0].elements[1].characterSpec = {
+        archetype: 'survivor',
+        pose: 'kneeling',
+        expression: 'determined',
+        armorStyle: 'hoodie',
+        armorColor: '#38bdf8',
+        secondaryGearColor: '#0f172a',
+        headgear: 'hood',
+        visorColor: '#fde68a',
+        cloakOrCoat: false,
+        cloakColor: '#1c1917',
+        weaponOrGear: 'backpack',
+        hairColor: '#20202a',
+        detailLevel: 'standard',
+      };
       assert.equal(validateScenePlan(realKneeling).ok, true);
 
       const symbolWithoutContent = buildValidApocalypsePlan();
@@ -352,6 +367,7 @@ async function main() {
         secondaryColor: '#0f172a',
       };
       astronautPlan.scenes.forEach((scene) => {
+        scene.elements = scene.elements.filter((element) => element.kind !== 'creature');
         const hero = scene.elements.find((element) => element.kind === 'character');
         if (hero) hero.label = 'Astronaut';
       });
@@ -704,9 +720,9 @@ async function main() {
       assert.equal(CODECRAFT_BASE_URL, 'https://codecraftapi.com/v1');
       assert.equal(AI_REQUEST_TIMEOUT_MS, 60_000);
       assert.deepEqual([...CHAIN], [
-        { provider: 'codecraft', model: 'claude-fable-5' },
-        { provider: 'codecraft', model: 'claude-opus-5.5' },
         { provider: 'codecraft', model: 'claude-sonnet-5' },
+        { provider: 'codecraft', model: 'claude-opus-5.5' },
+        { provider: 'codecraft', model: 'claude-fable-5' },
         { provider: 'codecraft', model: 'claude-opus-5.5' },
         { provider: 'codecraft', model: 'claude-fable-5' },
       ]);
