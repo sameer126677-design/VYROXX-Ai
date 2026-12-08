@@ -61,7 +61,7 @@ export function createCharacterIdentity(displayName:string,seed=hashSeed(display
   const stableSeed=seed>>>0; return {id:`character-${hashSeed(`${normalized}:${stableSeed}`).toString(36)}`,displayName:normalized,seed:stableSeed,signature:`${normalized.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${stableSeed.toString(36)}`};
 }
 /** Applies deterministic, repeatable palette variations while retaining the identity seed. */
-export function createIdentityAppearance(identity:CharacterIdentity,base:CharacterAppearance={}):CharacterAppearance {
+export function createIdentityAppearance(identity:CharacterIdentity,base:Partial<CharacterAppearance>={}):CharacterAppearance {
   const palettes=[{hairColor:'#20202a',clothingColor:'#26364b',accentColor:'#38bdf8'},{hairColor:'#3b241b',clothingColor:'#334155',accentColor:'#f59e0b'},{hairColor:'#151515',clothingColor:'#3f2d4f',accentColor:'#a78bfa'},{hairColor:'#5a3425',clothingColor:'#365047',accentColor:'#f472b6'}];
   const palette=palettes[identity.seed%palettes.length]; return {...palette,...base,id:base.id??identity.id,identity};
 }

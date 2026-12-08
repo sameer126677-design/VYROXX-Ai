@@ -26,7 +26,7 @@ export * from '../cinematic/environmentDirector';
 export * from '../visuals/threeEnvironmentBridge';
 export * from '../character/proceduralCharacter';
 
-export * from '../character/lipSync';
+export { sampleLipSync, type LipSyncCue, type LipSyncTrack } from '../character/lipSync';
 
 export * from '../character/actionSequence';
 

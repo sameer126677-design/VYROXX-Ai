@@ -13,8 +13,8 @@ import { solveCharacterBalance3D, solveDynamicCharacterBalance3D, type BalanceOp
 import { evaluateGroundContactPlan, applyGroundContactPlan, createFootPlantState, updateFootPlantTracker, type FootPlantState, type GroundContactPlan, type GroundContactOptions } from './groundContact';
 import { evaluateLocomotionState, applyLocomotionPose, updateLocomotionController, createLocomotionControllerState, type LocomotionInput, type LocomotionOptions, type LocomotionControllerState } from './locomotion';
 import { createFootstepEventState, detectFootstepEvents, type FootstepEvent, type FootstepEventState } from './locomotionEvents';
-import { evaluateCharacterInteraction, type CharacterInteractionRequest, type CharacterInteractionResult } from './interaction';
-import { transitionInteractionObject, type InteractionObjectState, type InteractionHand } from './objectInteraction';
+import { evaluateCharacterInteraction, type CharacterInteractionRequest, type CharacterInteractionResult, type InteractionHand } from './interaction';
+import { transitionInteractionObject, type InteractionObjectState } from './objectInteraction';
 import type { Object3D } from 'three';
 import { evaluateCharacterPairInteraction, type CharacterPairInteractionRequest, type CharacterPairInteractionResult } from './pairInteraction';
 import { transitionCharacterObjectHandover, type CharacterObjectHandoverState, type CharacterObjectHandoverEvent } from './objectHandover';
@@ -150,7 +150,7 @@ export function updateThreeCharacterFrameWithContactState(
 /** Updates an existing runtime without rebuilding its Three.js hierarchy. */
 export function updateThreeCharacterFrame(
   runtime: ThreeRigRuntime, rig: CharacterRig, preset: MotionPreset, frame: number, fps: number,
-  options: { durationSec?: number; clip?: MotionClip; unitScale?: number; footIK?: FootIKOptions; ik3D?: LimbIK3DRequest[]; fullBodyIK?: FullBodyIKOptions; balance?: BalanceOptions; groundContact?: GroundContactOptions; locomotion?: LocomotionInput & { options?: LocomotionOptions } } = {}
+  options: { durationSec?: number; clip?: MotionClip; unitScale?: number; footIK?: FootIKOptions; ik3D?: LimbIK3DRequest[]; fullBodyIK?: FullBodyIKOptions; balance?: BalanceOptions; dynamicBalance?: DynamicBalanceOptions; groundContact?: GroundContactOptions; locomotion?: LocomotionInput & { options?: LocomotionOptions } } = {}
 ): CharacterPose {
   const locomotion = options.locomotion ? evaluateLocomotionState({ ...options.locomotion, frame, fps }, options.locomotion.options) : undefined;
   const activePreset = locomotion?.preset ?? preset;
@@ -165,7 +165,7 @@ export function updateThreeCharacterFrame(
 }
 
 export interface CharacterPerformance { motion: MotionPreset; expression?: CharacterExpression; expressionAtFrame?: number; }
-export function updateCharacterPerformance(model: ProceduralCharacterModel, rig: CharacterRig, performance: CharacterPerformance, frame: number, fps: number, options: { durationSec?: number; clip?: MotionClip; unitScale?: number; footIK?: FootIKOptions; ik3D?: LimbIK3DRequest[]; fullBodyIK?: FullBodyIKOptions; balance?: BalanceOptions; groundContact?: GroundContactOptions; locomotion?: LocomotionInput & { options?: LocomotionOptions } } = {}): CharacterPose {
+export function updateCharacterPerformance(model: ProceduralCharacterModel, rig: CharacterRig, performance: CharacterPerformance, frame: number, fps: number, options: { durationSec?: number; clip?: MotionClip; unitScale?: number; footIK?: FootIKOptions; ik3D?: LimbIK3DRequest[]; fullBodyIK?: FullBodyIKOptions; balance?: BalanceOptions; dynamicBalance?: DynamicBalanceOptions; groundContact?: GroundContactOptions; locomotion?: LocomotionInput & { options?: LocomotionOptions } } = {}): CharacterPose {
   const pose = updateThreeCharacterFrame(model.rig, rig, performance.motion, frame, fps, options);
   if (performance.expression && frame >= (performance.expressionAtFrame ?? 0) && model.appearance.expression !== performance.expression) updateCharacterExpression(model, performance.expression);
   return pose;
@@ -906,7 +906,6 @@ export function blendThreeCharacterCombatLocomotion(action:CombatMovementAction,
 import { stepCombatPhysicsPipeline, type CombatPhysicsPipelineResult } from './combatPhysicsPipeline';
 import { resolveCombatContactVelocity, type CombatContactResponseOptions, type CombatContactResponseResult } from './combatContactResponse';
 import { recoverCombatPhysicsBalance } from './combatBalanceBridge';
-import type { CharacterBalanceRecoveryState, CharacterBalanceRecoveryOptions, CharacterBalanceRecoveryResult } from './characterBalanceRecovery';
 import { createCombatPhysicsSnapshot, type CombatPhysicsSnapshot } from './combatPhysicsState';
 
 /** Runs combat acceleration and the existing character collision solver in one frame step. */
@@ -931,7 +930,6 @@ import { deriveCombatPhysicsAnimationSignals, type CombatPhysicsAnimationSignals
 import { applyCombatPhysicsPose, type CombatPhysicsPoseOptions } from './combatPhysicsPose';
 import { createCombatImpactFromContacts, type CombatImpactBridgeOptions } from './combatImpactPhysicsBridge';
 import { evaluateCombatPhysicalAnimation, type CombatPhysicalAnimationResult } from './combatPhysicalAnimation';
-import type { CharacterImpactRequest } from './characterImpactReaction';
 
 /** Converts physics velocity, grounding and contacts into animation-driving signals. */
 export function deriveThreeCharacterCombatPhysicsAnimationSignals(physics:CharacterPhysicsState,contacts:CharacterPhysicsStep['contacts']=[]):CombatPhysicsAnimationSignals {

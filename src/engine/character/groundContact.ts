@@ -120,7 +120,7 @@ export function evaluateGroundContactPlan(rig:CharacterRig,frame:number,fps:numb
       target:contact.target,
       pole:{x:contact.target.x,y:contact.target.y+poleDistance,z:contact.target.z+(side==='left'?-0.25:0.25)}
     } satisfies LimbIK3DRequest;
-  }).filter((item):item is LimbIK3DRequest=>item!==null);
+  }).filter((item):item is NonNullable<typeof item>=>item!==null);
   const supportPoints=contacts.filter(contact=>contact.planted&&contact.reachable).map(contact=>({x:contact.target.x,z:contact.target.z}));
   return{frame,contacts,ikRequests,supportPoints};
 }

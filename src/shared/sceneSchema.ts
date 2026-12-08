@@ -2806,7 +2806,7 @@ function getScenePlanQualityIssue(plan: AnimationScenePlan): string | null {
 
     // Scene titles are part of the planner's declared intent. Catch two
     // high-impact mismatches seen in generated videos before rendering.
-    if (/\\bkneel(?:ing)?\\b/i.test(scene.title)) {
+    if (/\bkneel(?:ing)?\b/i.test(scene.title)) {
       const characters = scene.elements.filter(
         (element) => element.kind === 'character' || element.kind === 'creature'
       );

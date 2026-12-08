@@ -161,7 +161,7 @@ export function validateUploadBytes(
   } else if (ext === 'svg') {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
     const svgCheck = validateSvgSafety(text);
-    if (!svgCheck.ok) return svgCheck;
+    if (!svgCheck.ok) return { ok: false, error: svgCheck.error };
   } else if (ext === 'json') {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
     try {
