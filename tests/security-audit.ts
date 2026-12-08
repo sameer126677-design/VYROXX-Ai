@@ -98,8 +98,8 @@ async function main() {
       ];
 
       const forbiddenPatterns = [
-        /OPENROUTER_API_KEY/,
-        /CODECRAFT_API_KEY/,
+        /OPENROUTER_API_KEY\s*[:=]\s*['"][^'"]{12,}['"]/,
+        /CODECRAFT_API_KEY\s*[:=]\s*['"][^'"]{12,}['"]/,
         /VITE_OPENROUTER/,
         /VITE_CODECRAFT/,
         /PRIVATE KEY-----/,

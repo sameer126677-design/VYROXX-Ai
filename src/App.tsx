@@ -82,6 +82,8 @@ import {
   ProjectVersion,
   UserProfileRecord,
 } from './types';
+import { inferAssetCategoryFromFile } from './lib/assetCategory';
+import { loadSavedNavState, saveNavState, clearNavState } from './lib/navigationState';
 import { UserAvatar, VyroxxOrbIcon, VyroxxVLogo } from './components/BrandLogo';
 import { AuthScreens } from './components/AuthScreens';
 import { HomeView } from './components/HomeView';
@@ -99,51 +101,6 @@ import {
   UploadAssetModal,
   VersionHistoryModal,
 } from './components/Modals';
-
-function inferAssetCategoryFromFile(file: File): AssetCategory {
-  const ext = file.name.split('.').pop()?.toLowerCase() || '';
-  if (['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(ext)) return 'Images';
-  if (['mp4', 'webm', 'mov'].includes(ext)) return 'Videos';
-  if (['mp3', 'wav', 'ogg'].includes(ext)) return 'Audio';
-  return 'Other Files';
-}
-
-const NAV_STATE_STORAGE_PREFIX = 'vyroxx_nav_';
-
-function loadSavedNavState(uid: string): {
-  section?: MainSection;
-  projectId?: string | null;
-} {
-  try {
-    const raw = sessionStorage.getItem(`${NAV_STATE_STORAGE_PREFIX}${uid}`);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as { section?: MainSection; projectId?: string | null };
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveNavState(uid: string, section: MainSection, projectId: string | null) {
-  try {
-    sessionStorage.setItem(
-      `${NAV_STATE_STORAGE_PREFIX}${uid}`,
-      JSON.stringify({ section, projectId })
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-function clearNavState(uid?: string | null) {
-  try {
-    if (uid) {
-      sessionStorage.removeItem(`${NAV_STATE_STORAGE_PREFIX}${uid}`);
-    }
-  } catch {
-    // Ignore
-  }
-}
 
 export default function App() {
   // Firebase Authentication State
