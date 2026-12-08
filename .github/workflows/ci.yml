@@ -3,7 +3,7 @@ name: VYROXX AI CI
 on:
   push:
     branches:
-      - phase1/claude-model-routing
+      - main
   pull_request:
     branches:
       - main
@@ -39,3 +39,32 @@ jobs:
 
       - name: Build production app
         run: npm run build
+
+  test:
+    name: Test suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run generation flow suite
+        run: npx tsx tests/generation-flow.test.ts
+
+      - name: Run multi-style platform suite
+        run: npx tsx tests/multi-style-platform.test.ts
+
+      - name: Run security audit suite
+        run: npx tsx tests/security-audit.ts
+
+      - name: Run 3D engine suite
+        run: npx tsx tests/three-3d-engine.test.ts

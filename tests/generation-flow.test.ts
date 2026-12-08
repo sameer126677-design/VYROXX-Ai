@@ -699,7 +699,7 @@ async function main() {
         AI_UNAVAILABLE_USER_MESSAGE,
         CHAIN,
         CODECRAFT_BASE_URL,
-      } = await import('../aiService');
+      } = await import('../src/lib/aiService');
 
       assert.equal(CODECRAFT_BASE_URL, 'https://codecraftapi.com/v1');
       assert.equal(AI_REQUEST_TIMEOUT_MS, 60_000);
@@ -1497,7 +1497,7 @@ async function main() {
   await runTest(
     'CodeCraft Resilience: Client error mapper preserves clean unavailable message across 503/504/429/timeout',
     async () => {
-      const { AI_UNAVAILABLE_USER_MESSAGE } = await import('../aiService');
+      const { AI_UNAVAILABLE_USER_MESSAGE } = await import('../src/lib/aiService');
       const {
         AI_BUSY_FRIENDLY_MESSAGE,
         toFriendlyAiErrorMessage,

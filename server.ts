@@ -25,7 +25,7 @@ import {
   CHAIN,
   CODECRAFT_BASE_URL,
   generateAnimationScenePlan,
-} from './aiService';
+} from './src/lib/aiService';
 
 export {
   AI_UNAVAILABLE_USER_MESSAGE,

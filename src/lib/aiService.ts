@@ -1,4 +1,4 @@
-import { buildCreationExecutionPlan, CreationExecutionPlan } from './src/engine/capabilities/capabilityEngine';
+import { buildCreationExecutionPlan, CreationExecutionPlan } from '../engine/capabilities/capabilityEngine';
 import {
   AnimationScenePlan,
   createDefaultVisualContinuity,
@@ -7,7 +7,7 @@ import {
   normalizeScenePlan,
   normalizeVisualContinuity,
   VisualContinuityBible,
-} from './src/shared/sceneSchema';
+} from '../shared/sceneSchema';
 
 // ==============================================================================
 // CODECRAFT AI PROVIDER (OpenAI-compatible Chat Completions)
