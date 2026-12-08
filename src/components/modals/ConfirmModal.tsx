@@ -22,13 +22,13 @@ import {
   ExportConfig,
   ProjectRecord,
   ProjectVersion,
-} from '../types';
-import { AnimationScenePlan } from '../shared/sceneSchema';
-import { VyroxxVLogo } from './BrandLogo';
-import { exportRenderedAnimation, ExportResult } from '../engine/videoExporter';
-import { fetchAuthenticatedAssetBlobUrl, uploadAssetBinary } from '../lib/apiClient';
-import { createAssetRecord, getReadableErrorMessage } from '../lib/firestoreService';
-import { MAX_UPLOAD_BYTES, validateUploadBytes } from '../shared/uploadValidation';
+} from '../../types';
+import { AnimationScenePlan } from '../../shared/sceneSchema';
+import { VyroxxVLogo } from '../BrandLogo';
+import { exportRenderedAnimation, ExportResult } from '../../engine/videoExporter';
+import { fetchAuthenticatedAssetBlobUrl, uploadAssetBinary } from '../../lib/apiClient';
+import { createAssetRecord, getReadableErrorMessage } from '../../lib/firestoreService';
+import { MAX_UPLOAD_BYTES, validateUploadBytes } from '../../shared/uploadValidation';
 
 
 interface ConfirmModalProps {
