@@ -255,7 +255,7 @@ export const ImageGenerationRequestSchema = z.object({
   height: z.number().int().min(256).max(1920).default(768),
   guidance: z.number().min(0).max(20).optional(),
   seed: z.number().int().min(0).max(2147483647).optional(),
-  referenceImagePaths: z.array(z.string().max(320).regex(/^[a-zA-Z0-9_-]{1,128}\\/[a-zA-Z0-9._-]{1,200}$/)).max(4).optional(),
+  referenceImagePaths: z.array(z.string().max(320).regex(/^[a-zA-Z0-9_-]{1,128}\/[a-zA-Z0-9._-]{1,200}$/)).max(4).optional(),
 });
 
 export const PlanRequestSchema = z.object({

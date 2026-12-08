@@ -136,7 +136,9 @@ export function stepDynamicPhysics(
   if(stateMap.size!==previous.length||previous.length!==definitions.length)throw new Error('Every dynamic body needs exactly one matching state.');
   for(const def of definitions)if(!stateMap.has(def.id))throw new Error(`Missing dynamic body state: ${def.id}`);
   for(const state of previous)if(!definitionMap.has(state.id)||!finiteVec(state.position)||!finiteVec(state.velocity)||!finiteVec(state.force)||frame<state.changedAtFrame)throw new Error('Dynamic body state is invalid or belongs to another frame.');
-  const startFrame=previous[0]?.changedAtFrame??frame;\n  if(previous.some(state=>state.changedAtFrame!==startFrame))throw new Error('All dynamic body states must share the same starting frame.');\n  const delta=(frame-startFrame)/fps;
+  const startFrame=previous[0]?.changedAtFrame??frame;
+  if(previous.some(state=>state.changedAtFrame!==startFrame))throw new Error('All dynamic body states must share the same starting frame.');
+  const delta=(frame-startFrame)/fps;
   const maxStep=clamp(options.maxSubstepSec??1/60,1/240,1/15),steps=Math.max(1,Math.ceil(delta/maxStep)),dt=delta/steps;
   const gravity=options.gravity??{x:0,y:-9.81,z:0};
   if(!finiteVec(gravity))throw new Error('Gravity vector must be finite.');

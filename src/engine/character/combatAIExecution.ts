@@ -12,7 +12,7 @@ export function executeCombatAIChoice(choice:CombatAIChoice,combat:CharacterComb
  if(choice.action==='attack'){
   if(!choice.move){accepted=false;reason='Attack decision has no move definition.';}
   else{transition=startCharacterCombatMove(combat,{move:choice.move,frame:request.frame,targetDistance:request.targetDistance,targetDirection:request.targetDirection});nextCombat=transition.state;accepted=transition.accepted;reason=transition.reason;}
- }else if(choice.action==='guard){
+ }else if(choice.action==='guard'){
   nextGuard=updateCombatGuard(guard,{active:true,facing:request.targetDirection,frame:request.frame});
  }else if(choice.action==='approach'||choice.action==='retreat'){
   movement=createCombatMovementState({action:choice.action,heading:request.heading,frame:request.frame,durationFrames:request.movementDurationFrames??12,speed:request.movementSpeed??1.4});

@@ -1,6 +1,6 @@
 import type { Vec3 } from '../core/types';
 export interface CombatTargetCandidate { characterId:string; position:Vec3; alive?:boolean; }
-export interface CombatTargetResult { targetId:string|null; distance:number; direction:Vec3; }
+export interface CombatTargetResult { targetId:string|null; distance:number; direction:Vec3; focusCount?:number; }
 const valid=(v:Vec3)=>[v.x,v.y,v.z].every(Number.isFinite);
 export function selectCombatTarget(ownerId:string,origin:Vec3,candidates:CombatTargetCandidate[],options:{maxDistance?:number;facing?:Vec3;maxAngleDegrees?:number;currentTargetId?:string|null}={}):CombatTargetResult{
  const max=options.maxDistance??Infinity,angle=options.maxAngleDegrees??180;
